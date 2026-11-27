@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barter to Bitcoin: The Ultimate Trade Quest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+      --card-bg: rgba(30, 41, 59, 0.85);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --primary: #f59e0b;
+      --primary-hover: #d97706;
+      --secondary: #8b5cf6;
+      --accent-green: #10b981;
+      --accent-red: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --pill-bg: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    /* Subtle floating background orbs */
+    .bg-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: 0;
+      opacity: 0.4;
+      pointer-events: none;
+    }
+    .orb-1 {
+      width: 320px;
+      height: 320px;
+      background: #f59e0b;
+      top: -80px;
+      left: -80px;
+    }
+    .orb-2 {
+      width: 380px;
+      height: 380px;
+      background: #7c3aed;
+      bottom: -100px;
+      right: -80px;
+    }
+
+    .app-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 720px;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      padding: 36px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+      transition: all 0.3s ease;
+    }
+
+    /* Badge & Typography */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(2.1rem, 4.5vw, 3rem);
+      line-height: 1.15;
+      margin-bottom: 14px;
+      background: linear-gradient(to right, #ffffff, #fde68a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 1.05rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+
+    .subtitle em {
+      color: #fcd34d;
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    /* Stages Showcase on Start Screen */
+    .stages-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .stage-pill {
+      background: var(--pill-bg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .stage-pill:hover {
+      transform: translateY(-2px);
+      border-color: rgba(251, 191, 36, 0.4);
+    }
+
+    .stage-icon {
+      font-size: 1.4rem;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+      color: #fff;
+      border: none;
+      border-radius: 16px;
+      padding: 16px 28px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.45);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 14px 30px -5px rgba(245, 158, 11, 0.6);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Quiz HUD */
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stage-tag {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #c4b5fd;
+      background: rgba(139, 92, 246, 0.18);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .stats-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .stat-chip {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b, #10b981);
+      width: 10%;
+      border-radius: 999px;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Question Card */
+    .level-label {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fbbf24;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.4rem;
+      line-height: 1.35;
+      margin-bottom: 22px;
+      color: #fff;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 15px 18px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: all 0.18s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(251, 191, 36, 0.5);
+      transform: translateX(4px);
+    }
+
+    .option-letter {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .option-btn.correct {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: #10b981;
+      color: #ecfdf5;
+    }
+    .option-btn.correct .option-letter {
+      background: #10b981;
+      color: #064e3b;
+    }
+
+    .option-btn.wrong {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: #ef4444;
+      color: #fef2f2;
+    }
+    .option-btn.wrong .option-letter {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    /* Hint & Feedback Boxes */
+    .hint-box {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 0.92rem;
+      color: #bae6fd;
+      margin-bottom: 18px;
+      display: none;
+    }
+
+    .feedback-box {
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .feedback-box.success {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .feedback-box.error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .feedback-title {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feedback-desc {
+      font-size: 0.93rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .quiz-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Results Screen */
+    .results-center {
+      text-align: center;
+    }
+
+    .rank-trophy {
+      font-size: 4.2rem;
+      margin-bottom: 10px;
+      display: inline-block;
+      animation: bounce 1.5s infinite ease-in-out;
+    }
+
+    .rank-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 2rem;
+      color: #fbbf24;
+      margin-bottom: 8px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 24px 0;
+    }
+
+    .summary-card {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 16px 10px;
+    }
+
+    .summary-value {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.6rem;
+      color: #fff;
+    }
+
+    .summary-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 4px;
+    }
+
+    .stage-breakdown {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 26px;
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.94rem;
+    }
+    .breakdown-row:last-child {
+      border-bottom: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @media (max-width: 540px) {
+      .app-container {
+        padding: 24px 20px;
+      }
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <main class="app-container">
+    <!-- START SCREEN -->
+    <section id="start-screen">
+      <div class="badge">🎮 INTERACTIVE ECONOMICS QUEST</div>
+      <h1>From Barter to Bitcoin</h1>
+      <p class="subtitle">
+        Travel across time—from ancient Indian village markets (<em>Hattas</em> &amp; <em>Jonbeel Mela</em>) to the digital blockchain! Earn coins, build streaks, and unlock your Merchant Rank across 10 fun levels.
+      </p>
+
+      <div class="stages-grid">
+        <div class="stage-pill">
+          <span class="stage-icon">🌾</span>
+          <span>Stage 1: Indian Barter Roots</span>
+        </div>
+        <div class="stage-pill">
+          <span class="stage-icon">🐚</span>
+          <span>Stage 2: Cowries &amp; Trade Limits</span>
+        </div>
+        <div class="stage-pill">
+          <span class="stage-icon">₿</span>
+          <span>Stage 3: Bitcoin &amp; Digital Swaps</span>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="start-btn">🚀 Start Quest</button>
+    </section>
+
+    <!-- QUIZ SCREEN -->
+    <section id="quiz-screen" class="hidden">
+      <div class="hud-bar">
+        <span class="stage-tag" id="hud-stage">🌾 Stage 1: Indian Barter Roots</span>
+        <div class="stats-group">
+          <div class="stat-chip">🪙 <span id="hud-coins">0</span></div>
+          <div class="stat-chip">🔥 <span id="hud-streak">0</span></div>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="level-label" id="level-label">Level 1 of 10</div>
+      <h2 class="question-text" id="question-text">Question loads here...</h2>
+
+      <div class="options-list" id="options-list"></div>
+
+      <div class="hint-box" id="hint-box"></div>
+
+      <div class="feedback-box" id="feedback-box">
+        <div class="feedback-title" id="feedback-title"></div>
+        <div class="feedback-desc" id="feedback-desc"></div>
+      </div>
+
+      <div class="quiz-footer">
+        <button class="btn-secondary" id="hint-btn">💡 Use Hint (-25 🪙)</button>
+        <button class="btn-primary hidden" id="next-btn" style="width: auto; padding: 12px 24px; font-size: 1rem;">
+          Next Level ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- RESULTS SCREEN -->
+    <section id="results-screen" class="hidden results-center">
+      <div class="badge">🏆 QUEST COMPLETE</div>
+      <div class="rank-trophy" id="rank-trophy">👑</div>
+      <h2 class="rank-title" id="rank-title">Sovereign Crypto-Guild Master</h2>
+      <p class="subtitle" id="rank-desc" style="margin-bottom: 10px;">
+        You mastered every era of human exchange!
+      </p>
+
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="summary-value" id="final-score">0/10</div>
+          <div class="summary-label">Levels Cleared</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-value" id="final-coins">0 🪙</div>
+          <div class="summary-label">Total Treasury</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-value" id="final-streak">0 🔥</div>
+          <div class="summary-label">Best Streak</div>
+        </div>
+      </div>
+
+      <div class="stage-breakdown" id="stage-breakdown"></div>
+
+      <button class="btn-primary" id="restart-btn">🔄 Play Quest Again</button>
+    </section>
+  </main>
+
+  <script>
+    const questions = [
+      // STAGE 1: Indian Barter Roots (Levels 1-3)
+      {
+        stage: "🌾 Stage 1: Indian Barter Roots",
+        stageKey: "s1",
+        question: "At Assam's historic Jonbeel Mela, hills tribes and plains communities still gather annually to trade ginger, turmeric, and herbs for rice cakes without using rupees. What economic system is this?",
+        options: [
+          "Fiat currency exchange",
+          "Direct barter trade",
+          "Fractional reserve banking",
+          "Digital remittance"
+        ],
+        answer: 1,
+        hint: "Goods are swapped directly for other goods with zero cash involved.",
+        explanation: "Jonbeel Mela in Morigaon, Assam is one of the world's last surviving traditional barter fairs, keeping ancient community exchange alive!"
+      },
+      {
+        stage: "🌾 Stage 1: Indian Barter Roots",
+        stageKey: "s1",
+        question: "In traditional Indian village markets known as 'Hattas' (Haats), a potter wants mangoes, and a farmer wants clay pots. What makes their trade succeed immediately?",
+        options: [
+          "A royal tax stamp",
+          "Double coincidence of wants",
+          "A blockchain smart contract",
+          "Gold weight certification"
+        ],
+        answer: 1,
+        hint: "Both traders happen to want the exact item the other person is offering.",
+        explanation: "A 'double coincidence of wants' happens when two parties each hold an item the other desires at the exact same time and place."
+      },
+      {
+        stage: "🌾 Stage 1: Indian Barter Roots",
+        stageKey: "s1",
+        question: "Under the ancient Indian 'Jajmani' village exchange system, artisans like blacksmiths and weavers received fixed shares of harvest grain instead of coins. Why did grain work well locally?",
+        options: [
+          "Grain never spoiled over decades",
+          "Everyone needed food, giving grain universal local value",
+          "Grain could be emailed across kingdoms",
+          "It was lighter than silver coins"
+        ],
+        answer: 1,
+        hint: "Think about an everyday necessity every household consumed.",
+        explanation: "Staple grains served as a trusted local unit of value because every household needed food, though storing and transporting bulk grain had limits."
+      },
+
+      // STAGE 2: Cowries & Trade Limits (Levels 4-7)
+      {
+        stage: "🐚 Stage 2: Cowries & Trade Limits",
+        stageKey: "s2",
+        question: "Imagine a weaver in an ancient Haat wants to trade a handwoven silk saree for a single bunch of bananas. Why does barter struggle here?",
+        options: [
+          "Lack of divisibility (you can't tear a saree into pieces without ruining its value)",
+          "Bananas were illegal to trade",
+          "Silk sarees had zero demand",
+          "Double coincidence of wants was too easy"
+        ],
+        answer: 0,
+        hint: "How do you make 'change' when your item loses value if cut in half?",
+        explanation: "Indivisible goods like sarees, cattle, or plows cannot be broken into small change for low-value everyday purchases."
+      },
+      {
+        stage: "🐚 Stage 2: Cowries & Trade Limits",
+        stageKey: "s2",
+        question: "For centuries across India and the Indian Ocean trade routes, what natural item served as small-denomination money before widespread minted coins?",
+        options: [
+          "Dried lotus petals",
+          "Cowrie shells (Kauri)",
+          "Peacock feathers",
+          "River pebbles"
+        ],
+        answer: 1,
+        hint: "Small, glossy sea shells brought largely from the Maldives.",
+        explanation: "Cowrie shells (Kauri) were durable, uniform, impossible to counterfeit, and easy to count—making them ideal early commodity money!"
+      },
+      {
+        stage: "🐚 Stage 2: Cowries & Trade Limits",
+        stageKey: "s2",
+        question: "Why couldn't a fishmonger easily save wealth for 5 years using fresh fish in a barter economy?",
+        options: [
+          "Fish were too easy to divide",
+          "Poor store of value (perishable goods rot and lose worth)",
+          "Fish had a fixed supply cap of 21 million",
+          "Banks charged high interest on fish"
+        ],
+        answer: 1,
+        hint: "What happens to fresh food after a few days in the sun?",
+        explanation: "Good money must act as a 'store of value' over time. Perishable goods spoil, making long-term saving impossible under pure barter."
+      },
+      {
+        stage: "🐚 Stage 2: Cowries & Trade Limits",
+        stageKey: "s2",
+        question: "Around the 6th century BCE in ancient India, merchants and Janapadas introduced silver 'Karshapana' (punch-marked coins). What major problem did standardized metal coins solve?",
+        options: [
+          "They eliminated the need to weigh and test raw metal purity on every trade",
+          "They replaced all farming in villages",
+          "They ran on early electricity",
+          "They prevented anyone from traveling"
+        ],
+        answer: 0,
+        hint: "A stamp guaranteed weight and purity upfront.",
+        explanation: "Punch-marked coins stamped guaranteed weight and silver purity onto portable discs, dramatically speeding up long-distance commerce."
+      },
+
+      // STAGE 3: Bitcoin & Digital Swaps (Levels 8-10)
+      {
+        stage: "₿ Stage 3: Bitcoin & Digital Swaps",
+        stageKey: "s3",
+        question: "Fast-forward to 2009: Bitcoin launched as a peer-to-peer digital currency. How does Bitcoin prevent someone from spending the same digital coin twice without a central bank?",
+        options: [
+          "A single government supercomputer approves every swipe",
+          "A decentralized public ledger called the Blockchain verified by network nodes",
+          "Users mail physical receipts to each other",
+          "Coins expire after 24 hours"
+        ],
+        answer: 1,
+        hint: "Everyone shares a synchronized, tamper-resistant record of transactions.",
+        explanation: "The blockchain acts as a transparent, decentralized ledger where thousands of nodes verify transactions, solving the 'double-spend' problem without middlemen."
+      },
+      {
+        stage: "₿ Stage 3: Bitcoin & Digital Swaps",
+        stageKey: "s3",
+        question: "Remember the saree-for-bananas divisibility problem in Stage 2? How divisible is 1 Bitcoin?",
+        options: [
+          "It can only be split into 2 halves",
+          "It cannot be divided at all",
+          "It divides into 100 million smaller units called 'Satoshis'",
+          "It divides into 12 equal pieces"
+        ],
+        answer: 2,
+        hint: "Named after Bitcoin's pseudonymous creator, Satoshi Nakamoto.",
+        explanation: "1 Bitcoin equals 100,000,000 Satoshis (sats), making it effortlessly divisible for everything from micro-tips to global transfers!"
+      },
+      {
+        stage: "₿ Stage 3: Bitcoin & Digital Swaps",
+        stageKey: "s3",
+        question: "Unlike cowrie shells (which lost value when ships brought massive new supplies) or fiat currencies that can be printed endlessly, what gives Bitcoin digital scarcity?",
+        options: [
+          "A hard-coded maximum supply cap of 21 million coins",
+          "It can only be mined on leap years",
+          "Each country is allowed only 10 coins",
+          "It is backed by physical cowrie shells"
+        ],
+        answer: 0,
+        hint: "This famous fixed number is programmed directly into Bitcoin's protocol.",
+        explanation: "Bitcoin's code enforces a strict supply cap of 21 million coins, combining the scarcity of precious metals with the borderless speed of the internet."
+      }
+    ];
+
+    // Game State
+    let currentIndex = 0;
+    let coins = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let correctCount = 0;
+    let hintUsedThisLevel = false;
+    let answeredThisLevel = false;
+    let stageStats = { s1: 0, s2: 0, s3: 0 };
+
+    // DOM Elements
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultsScreen = document.getElementById("results-screen");
+
+    const hudStage = document.getElementById("hud-stage");
+    const hudCoins = document.getElementById("hud-coins");
+    const hudStreak = document.getElementById("hud-streak");
+    const progressFill = document.getElementById("progress-fill");
+    const levelLabel = document.getElementById("level-label");
+    const questionText = document.getElementById("question-text");
+    const optionsList = document.getElementById("options-list");
+    const hintBox = document.getElementById("hint-box");
+    const feedbackBox = document.getElementById("feedback-box");
+    const feedbackTitle = document.getElementById("feedback-title");
+    const feedbackDesc = document.getElementById("feedback-desc");
+    const hintBtn = document.getElementById("hint-btn");
+    const nextBtn = document.getElementById("next-btn");
+
+    document.getElementById("start-btn").addEventListener("click", startQuest);
+    document.getElementById("restart-btn").addEventListener("click", startQuest);
+    hintBtn.addEventListener("click", useHint);
+    nextBtn.addEventListener("click", nextLevel);
+
+    function startQuest() {
+      currentIndex = 0;
+      coins = 50; // Starting purse of 50 coins
+      streak = 0;
+      bestStreak = 0;
+      correctCount = 0;
+      stageStats = { s1: 0, s2: 0, s3: 0 };
+
+      startScreen.classList.add("hidden");
+      resultsScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+
+      renderLevel();
+    }
+
+    function updateHUD() {
+      hudCoins.textContent = coins;
+      hudStreak.textContent = streak;
+      const pct = ((currentIndex + 1) / questions.length) * 100;
+      progressFill.style.width = `${pct}%`;
+    }
+
+    function renderLevel() {
+      const q = questions[currentIndex];
+      hintUsedThisLevel = false;
+      answeredThisLevel = false;
+
+      hudStage.textContent = q.stage;
+      levelLabel.textContent = `Level ${currentIndex + 1} of ${questions.length}`;
+      questionText.textContent = q.question;
+      updateHUD();
+
+      // Reset boxes & buttons
+      hintBox.style.display = "none";
+      hintBox.textContent = "";
+      feedbackBox.style.display = "none";
+      feedbackBox.className = "feedback-box";
+      nextBtn.classList.add("hidden");
+      nextBtn.textContent = currentIndex === questions.length - 1 ? "Claim Merchant Rank 🏆" : "Next Level ➡️";
+
+      hintBtn.disabled = coins < 25;
+      hintBtn.textContent = coins < 25 ? "💡 Need 25 🪙 for Hint" : "💡 Use Hint (-25 🪙)";
+
+      // Render options
+      optionsList.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerHTML = `
+          <span class="option-letter">${letters[idx]}</span>
+          <span>${opt}</span>
+        `;
+        btn.addEventListener("click", () => handleAnswer(idx, btn));
+        optionsList.appendChild(btn);
+      });
+    }
+
+    function useHint() {
+      if (hintUsedThisLevel || answeredThisLevel || coins < 25) return;
+      coins -= 25;
+      hintUsedThisLevel = true;
+      updateHUD();
+
+      const q = questions[currentIndex];
+      hintBox.textContent = `💡 Merchant Tip: ${q.hint}`;
+      hintBox.style.display = "block";
+      hintBtn.disabled = true;
+      hintBtn.textContent = "💡 Hint Unlocked";
+    }
+
+    function handleAnswer(selectedIndex, selectedBtn) {
+      if (answeredThisLevel) return;
+      answeredThisLevel = true;
+
+      const q = questions[currentIndex];
+      const allBtns = optionsList.querySelectorAll(".option-btn");
+      allBtns.forEach(b => (b.disabled = true));
+      hintBtn.disabled = true;
+
+      const isCorrect = selectedIndex === q.answer;
+
+      if (isCorrect) {
+        selectedBtn.classList.add("correct");
+        streak++;
+        if (streak > bestStreak) bestStreak = streak;
+        correctCount++;
+        stageStats[q.stageKey]++;
+
+        const streakBonus = streak >= 2 ? (streak - 1) * 20 : 0;
+        const earned = 100 + streakBonus;
+        coins += earned;
+
+        feedbackBox.classList.add("success");
+        feedbackTitle.textContent = streak >= 2
+          ? `✅ Spot on! +${earned} 🪙 (Includes +${streakBonus} 🔥 Streak Bonus!)`
+          : `✅ Spot on! +${earned} 🪙`;
+      } else {
+        selectedBtn.classList.add("wrong");
+        allBtns[q.answer].classList.add("correct");
+        streak = 0;
+
+        feedbackBox.classList.add("error");
+        feedbackTitle.textContent = "❌ Tough trade! Streak reset.";
+      }
+
+      feedbackDesc.textContent = q.explanation;
+      feedbackBox.style.display = "block";
+      updateHUD();
+      nextBtn.classList.remove("hidden");
+    }
+
+    function nextLevel() {
+      currentIndex++;
+      if (currentIndex < questions.length) {
+        renderLevel();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      quizScreen.classList.add("hidden");
+      resultsScreen.classList.remove("hidden");
+
+      document.getElementById("final-score").textContent = `${correctCount}/${questions.length}`;
+      document.getElementById("final-coins").textContent = `${coins} 🪙`;
+      document.getElementById("final-streak").textContent = `${bestStreak} 🔥`;
+
+      // Determine Merchant Rank
+      let trophy = "🧺";
+      let rank = "Village Haat Apprentice";
+      let desc = "You've taken your first steps into the story of money. Replay to master every trade era!";
+
+      if (correctCount >= 9) {
+        trophy = "👑";
+        rank = "Sovereign Crypto-Guild Master";
+        desc = "Legendary! From Assam's barter fairs to Bitcoin's 21M cap, you command every era of trade.";
+      } else if (correctCount >= 7) {
+        trophy = "⛵";
+        rank = "Silk Route Merchant Captain";
+        desc = "Impressive trading instincts! You navigated commodity coins and digital ledgers with ease.";
+      } else if (correctCount >= 4) {
+        trophy = "🐚";
+        rank = "Cowrie Caravan Trader";
+        desc = "Solid trade run! You understand why humanity evolved beyond simple barter swaps.";
+      }
+
+      document.getElementById("rank-trophy").textContent = trophy;
+      document.getElementById("rank-title").textContent = rank;
+      document.getElementById("rank-desc").textContent = desc;
+
+      document.getElementById("stage-breakdown").innerHTML = `
+        <div class="breakdown-row">
+          <span>🌾 Stage 1: Indian Barter Roots</span>
+          <strong>${stageStats.s1} / 3</strong>
+        </div>
+        <div class="breakdown-row">
+          <span>🐚 Stage 2: Cowries &amp; Trade Limits</span>
+          <strong>${stageStats.s2} / 4</strong>
+        </div>
+        <div class="breakdown-row">
+          <span>₿ Stage 3: Bitcoin &amp; Digital Swaps</span>
+          <strong>${stageStats.s3} / 3</strong>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
